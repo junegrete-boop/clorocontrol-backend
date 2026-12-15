@@ -6,4 +6,6 @@ import java.util.Optional;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByCorreoAndPassword(String correo, String password);
+    Optional<Usuario> findByCorreo(String correo);
+    boolean existsByCorreo(String correo);
 }

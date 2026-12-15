@@ -26,6 +26,12 @@ public class UsuarioController {
 
     @PostMapping
     public ResponseEntity<Usuario> crear(@RequestBody Usuario usuario) {
+        if (usuario.getCorreo() == null || repo.existsByCorreo(usuario.getCorreo().trim())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+        if (usuario.getRol() == null || usuario.getRol().isBlank()) {
+            usuario.setRol("OPERARIO");
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(repo.save(usuario));
     }
 
@@ -38,13 +44,32 @@ public class UsuarioController {
                 .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }
 
+    @PutMapping("/recuperar-password")
+    public ResponseEntity<Usuario> recuperarPassword(@RequestBody Map<String, String> body) {
+        String correo = body.get("correo");
+        String nuevaPassword = body.get("nuevaPassword");
+        if (correo == null || nuevaPassword == null || nuevaPassword.length() < 6) {
+            return ResponseEntity.badRequest().build();
+        }
+        return repo.findByCorreo(correo.trim())
+                .map(u -> {
+                    u.setPassword(nuevaPassword);
+                    return ResponseEntity.ok(repo.save(u));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<Usuario> actualizar(@PathVariable Long id, @RequestBody Usuario datos) {
         return repo.findById(id).map(u -> {
             u.setNombre(datos.getNombre());
             u.setCorreo(datos.getCorreo());
-            u.setPassword(datos.getPassword());
-            u.setRol(datos.getRol());
+            if (datos.getPassword() != null && !datos.getPassword().isBlank()) {
+                u.setPassword(datos.getPassword());
+            }
+            if (datos.getRol() != null && !datos.getRol().isBlank()) {
+                u.setRol(datos.getRol());
+            }
             return ResponseEntity.ok(repo.save(u));
         }).orElse(ResponseEntity.notFound().build());
     }

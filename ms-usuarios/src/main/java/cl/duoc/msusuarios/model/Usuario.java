@@ -19,7 +19,7 @@ public class Usuario {
     private String password;
 
     @Column(nullable = false)
-    private String rol; // OPERARIO, SUPERVISOR, JEFATURA
+    private String rol; // OPERARIO, SUPERVISOR, JEFATURA, ADMINISTRADOR
 
     public Usuario() {}
 

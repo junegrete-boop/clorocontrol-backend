@@ -23,6 +23,11 @@ public class MedicionController {
         return repo.findAll();
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Medicion> obtener(@PathVariable Long id) {
+        return repo.findById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/punto/{puntoId}")
     public List<Medicion> listarPorPunto(@PathVariable Long puntoId) {
         return repo.findByPuntoIdOrderByIdDesc(puntoId);

@@ -24,6 +24,11 @@ public class UsuarioController {
         return repo.findAll();
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Usuario> obtener(@PathVariable Long id) {
+        return repo.findById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    }
+
     @PostMapping
     public ResponseEntity<Usuario> crear(@RequestBody Usuario usuario) {
         if (usuario.getCorreo() == null || repo.existsByCorreo(usuario.getCorreo().trim())) {

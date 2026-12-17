@@ -25,6 +25,11 @@ public class AlertaController {
         return repo.findAll();
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Alerta> obtener(@PathVariable Long id) {
+        return repo.findById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    }
+
     @PostMapping
     public ResponseEntity<Alerta> crear(@RequestBody Alerta alerta) {
         if (alerta.getEstado() == null) alerta.setEstado("ABIERTA");
